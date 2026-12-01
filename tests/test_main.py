@@ -19,7 +19,7 @@ def test_main_defaults_to_asgi(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert calls == [
         {
-            "auto_envvar_prefix": "GRANIAN",
+            "auto_envvar_prefix": "HUB_API",
             "default_map": {"app": "hub_api.main:app", "interface": "asgi"},
         },
     ]

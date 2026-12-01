@@ -1,6 +1,6 @@
 """Run the API server with Granian, defaulting to the ASGI interface and the FastAPI app.
 
-Command-line options and ``GRANIAN_*`` environment variables still take precedence over these defaults.
+Command-line options and ``HUB_API_*`` environment variables still take precedence over these defaults.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ DEFAULTS = {
 
 def main() -> None:
     """Start the Granian server."""
-    cli(auto_envvar_prefix="GRANIAN", default_map=DEFAULTS)
+    cli(auto_envvar_prefix="HUB_API", default_map=DEFAULTS)
 
 
 if __name__ == "__main__":  # pragma: no cover

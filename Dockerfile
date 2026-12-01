@@ -67,9 +67,9 @@ COPY --from=database --chmod=0444 /src/plugins.db /app/plugins.db
 
 ENV DB_PATH="/app/plugins.db" \
     PATH="/app/bin:$PATH" \
-    GRANIAN_HOST='0.0.0.0' \
-    GRANIAN_INTERFACE=asgi \
-    GRANIAN_LOG_ACCESS_ENABLED=1
+    HUB_API_HOST='0.0.0.0' \
+    HUB_API_INTERFACE=asgi \
+    HUB_API_LOG_ACCESS_ENABLED=1
 
 USER nonroot
 WORKDIR /app

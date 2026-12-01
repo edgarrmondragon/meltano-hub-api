@@ -9,9 +9,9 @@ services:
     ports:
     - "8000:8000"
     environment:
-      GRANIAN_LOG_LEVEL: "debug"
-      GRANIAN_PORT: "8000"
-      GRANIAN_WORKERS: "4"
+      HUB_API_LOG_LEVEL: "debug"
+      HUB_API_PORT: "8000"
+      HUB_API_WORKERS: "4"
       RUST_BACKTRACE: "full"
     # For local development, run `docker compose up --watch` to sync code
     # changes into the container and restart the server (requires Docker
