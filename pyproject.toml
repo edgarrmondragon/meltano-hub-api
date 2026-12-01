@@ -54,6 +54,12 @@ typing = [
 ]
 
 [tool.uv]
+no-build = true
+required-environments = [
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
 preview = true
 required-version = ">=0.12"
 
