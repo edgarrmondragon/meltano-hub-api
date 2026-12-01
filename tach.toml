@@ -6,6 +6,10 @@ exact = true
 forbid_circular_dependencies = true
 
 [[modules]]
+path = "hub_api.__main__"
+depends_on = []
+
+[[modules]]
 path = "hub_api.api"
 depends_on = [
     "hub_api.dependencies",

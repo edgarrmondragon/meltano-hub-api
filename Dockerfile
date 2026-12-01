@@ -80,4 +80,4 @@ RUN ["python", "-Im", "site"]
 RUN ["python", "-Ic", "import hub_api.main"]
 
 # Run the FastAPI application by default
-CMD ["granian", "hub_api.main:app"]
+CMD ["hub-api"]

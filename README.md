@@ -21,7 +21,7 @@ Built with:
 1. Run the following command to start the API server:
 
    ```bash
-   uv run --no-dev granian hub_api.main:app
+   uv run --no-dev hub-api
    ```
 
 1. [Configure Meltano (v4+) to use the new API](https://docs.meltano.com/):
