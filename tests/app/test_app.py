@@ -103,6 +103,27 @@ async def test_plugin_type_index(base_url: str, api: httpx.AsyncClient) -> None:
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "path",
+    [
+        pytest.param("/meltano/api/v1/plugins/index", id="global"),
+        pytest.param("/meltano/api/v1/plugins/extractors/index", id="extractors"),
+    ],
+)
+async def test_plugin_index_always_includes_logo_url(api: httpx.AsyncClient, path: str) -> None:
+    """Meltano reads `plugin["logo_url"]` for every entry, so the key must be present even when null."""
+    response = await api.get(path)
+    assert response.status_code == http.HTTPStatus.OK
+
+    data: dict[str, Any] = response.json()
+    type_indexes = data.values() if path.endswith("/plugins/index") else [data]
+    entries = [plugin for type_index in type_indexes for plugin in type_index.values()]
+
+    assert all("logo_url" in plugin for plugin in entries)
+    assert any(plugin["logo_url"] is None for plugin in entries), "expected a plugin without a logo in the database"
+
+
+@pytest.mark.asyncio
 async def test_plugin_search(api: httpx.AsyncClient) -> None:
     """Test /meltano/api/v1/plugins/search."""
     response = await api.get("/meltano/api/v1/plugins/search")

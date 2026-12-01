@@ -61,7 +61,6 @@ MeltanoVersion = Annotated[
 @router.get(
     "/index",
     summary="Get index with the entire list of plugins",
-    response_model_exclude_none=True,
     operation_id="get_plugin_index",
 )
 async def get_index(hub: dependencies.Hub) -> api_schemas.PluginIndex:
@@ -72,7 +71,6 @@ async def get_index(hub: dependencies.Hub) -> api_schemas.PluginIndex:
 @router.get(
     "/{plugin_type}/index",
     summary="Get index of plugins of a given type",
-    response_model_exclude_none=True,
     operation_id="get_plugin_type_index",
 )
 async def get_type_index(hub: dependencies.Hub, plugin_type: PluginTypeParam) -> api_schemas.PluginTypeIndex:
