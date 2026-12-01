@@ -358,6 +358,70 @@ typing = [
     { name = "urllib3" },
 ]
 
+[package.metadata]
+requires-dist = [
+    { name = "aiosqlite", specifier = "==0.22.1" },
+    { name = "fastapi", specifier = "==0.164.0" },
+    { name = "granian", specifier = "==2.8.8" },
+    { name = "packaging", specifier = "==26.4" },
+    { name = "pydantic", specifier = "==2.14.3" },
+    { name = "python-json-logger", specifier = "==4.2.0" },
+    { name = "starlette", specifier = "==1.10.0" },
+]
+
+[package.metadata.requires-dev]
+build = [
+    { name = "platformdirs", specifier = "~=4.9" },
+    { name = "ryaml", specifier = "~=0.6" },
+    { name = "urllib3", specifier = "~=2.8" },
+]
+coverage = [{ name = "coverage", specifier = ">=7.16.1,<8" }]
+dev = [
+    { name = "coverage", specifier = ">=7.16.1,<8" },
+    { name = "deptry", specifier = ">=0.24.0" },
+    { name = "faker", specifier = "~=40.1" },
+    { name = "granian", extras = ["reload"] },
+    { name = "httpx2", specifier = "~=2.4" },
+    { name = "mypy", specifier = ">=2.4.0" },
+    { name = "platformdirs", specifier = "~=4.9" },
+    { name = "pyrefly", specifier = ">=1.2.0" },
+    { name = "pyright", specifier = ">=1.1.411" },
+    { name = "pytest", specifier = "~=9.0" },
+    { name = "pytest-asyncio", specifier = "~=1.3" },
+    { name = "pytest-github-actions-annotate-failures", specifier = "~=0.3" },
+    { name = "ruff", specifier = "~=0.17.0" },
+    { name = "ryaml", specifier = "~=0.6" },
+    { name = "syrupy", specifier = "~=7.0" },
+    { name = "ty", specifier = "==0.0.91" },
+    { name = "urllib3", specifier = "~=2.8" },
+]
+lint = [{ name = "ruff", specifier = "~=0.17.0" }]
+tests = [
+    { name = "coverage", specifier = ">=7.16.1,<8" },
+    { name = "faker", specifier = "~=40.1" },
+    { name = "httpx2", specifier = "~=2.4" },
+    { name = "pytest", specifier = "~=9.0" },
+    { name = "pytest-asyncio", specifier = "~=1.3" },
+    { name = "pytest-github-actions-annotate-failures", specifier = "~=0.3" },
+    { name = "syrupy", specifier = "~=7.0" },
+]
+typing = [
+    { name = "coverage", specifier = ">=7.16.1,<8" },
+    { name = "faker", specifier = "~=40.1" },
+    { name = "httpx2", specifier = "~=2.4" },
+    { name = "mypy", specifier = ">=2.4.0" },
+    { name = "platformdirs", specifier = "~=4.9" },
+    { name = "pyrefly", specifier = ">=1.2.0" },
+    { name = "pyright", specifier = ">=1.1.411" },
+    { name = "pytest", specifier = "~=9.0" },
+    { name = "pytest-asyncio", specifier = "~=1.3" },
+    { name = "pytest-github-actions-annotate-failures", specifier = "~=0.3" },
+    { name = "ryaml", specifier = "~=0.6" },
+    { name = "syrupy", specifier = "~=7.0" },
+    { name = "ty", specifier = "==0.0.91" },
+    { name = "urllib3", specifier = "~=2.8" },
+]
+
 [[package]]
 name = "idna"
 version = "3.20"
