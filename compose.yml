@@ -4,6 +4,8 @@ services:
       context: .
       args:
         PYTHON_VERSION: ${PYTHON_VERSION:-3.15}
+        # Dev variant of the runtime image, with a shell for debugging
+        RUNTIME_SUFFIX: ${RUNTIME_SUFFIX--dev}
     ports:
     - "8000:8000"
     environment:

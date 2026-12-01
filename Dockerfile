@@ -1,8 +1,12 @@
 # syntax=docker/dockerfile:1.9
 # Layout based on https://hynek.me/articles/docker-uv/
 ARG PYTHON_VERSION=3.15
+# Set to "-dev" to build the final image on the dev variant (shell, apt), e.g.
+# for local development with Docker Compose
+ARG RUNTIME_SUFFIX=""
 
-FROM python:${PYTHON_VERSION}-slim-trixie AS build
+# Dev variant: has a shell and runs as root, for building
+FROM dhi.io/python:${PYTHON_VERSION}-debian13-dev AS build
 ARG PYTHON_VERSION
 
 SHELL ["sh", "-exc"]
@@ -23,7 +27,7 @@ ENV UV_LINK_MODE=copy \
     UV_LOCKED=1 \
     UV_NO_DEV=1 \
     UV_NO_EDITABLE=1 \
-    UV_PYTHON=/usr/local/bin/python${PYTHON_VERSION} \
+    UV_PYTHON=/usr/bin/python${PYTHON_VERSION} \
     UV_PROJECT_ENVIRONMENT=/app
 
 # Synchronize dependencies without the application itself. This layer is cached
@@ -50,18 +54,15 @@ ARG HUB_REF=main
 RUN --mount=type=cache,target=/root/.cache \
     DB_PATH=/src/plugins.db uv run --no-sync python -I build.py --git-ref $HUB_REF --exit-zero
 
-FROM python:${PYTHON_VERSION}-slim-trixie
-
-SHELL ["sh", "-exc"]
-
-# Run as a dedicated, unprivileged user
-RUN useradd --system --no-log-init --home-dir /app app
+# Runtime variant: no shell, no package manager, runs as the unprivileged
+# `nonroot` user (uid 65532). With RUNTIME_SUFFIX=-dev, uses the dev variant.
+FROM dhi.io/python:${PYTHON_VERSION}-debian13${RUNTIME_SUFFIX}
 
 STOPSIGNAL SIGINT
 
 # Copy the pre-built `/app` directory (the virtual environment) and the plugins
 # database, readable by the unprivileged user
-COPY --from=build --chown=app:app /app /app
+COPY --from=build --chown=nonroot:nonroot /app /app
 COPY --from=database --chmod=0444 /src/plugins.db /app/plugins.db
 
 ENV DB_PATH="/app/plugins.db" \
@@ -70,15 +71,13 @@ ENV DB_PATH="/app/plugins.db" \
     GRANIAN_INTERFACE=asgi \
     GRANIAN_LOG_ACCESS_ENABLED=1
 
-USER app
+USER nonroot
 WORKDIR /app
 
-# Smoke test that the application can, in fact, be imported
-RUN <<EOT
-python -V
-python -Im site
-python -Ic 'import hub_api.main'
-EOT
+# Smoke test that the application can, in fact, be imported (exec form, since
+# the runtime image has no shell)
+RUN ["python", "-Im", "site"]
+RUN ["python", "-Ic", "import hub_api.main"]
 
 # Run the FastAPI application by default
 CMD ["granian", "hub_api.main:app"]

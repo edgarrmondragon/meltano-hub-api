@@ -164,9 +164,17 @@ jobs:
     - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
+    - name: Log in to Docker Hardened Images registry
+      uses: docker/login-action@v4.8.0
+      with:
+        registry: dhi.io
+        username: ${{ vars.DOCKERHUB_USERNAME }}
+        password: ${{ secrets.DOCKERHUB_TOKEN }}
     - name: Start containers
+      env:
+        RUNTIME_SUFFIX: ""  # use production runtime image
       run: |
-        docker compose up --build -d
+        docker compose up --build --detach
     - uses: astral-sh/setup-uv@v10.3.3
     - run: >
         uvx --from schemathesis
@@ -192,9 +200,17 @@ jobs:
     - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
+    - name: Log in to Docker Hardened Images registry
+      uses: docker/login-action@v4.8.0
+      with:
+        registry: dhi.io
+        username: ${{ vars.DOCKERHUB_USERNAME }}
+        password: ${{ secrets.DOCKERHUB_TOKEN }}
     - name: Start containers
+      env:
+        RUNTIME_SUFFIX: ""  # use production runtime image
       run: |
-        docker compose up --build -d
+        docker compose up --build --detach
     - uses: astral-sh/setup-uv@v10.3.3
     - run: >
         uvx --with offat
