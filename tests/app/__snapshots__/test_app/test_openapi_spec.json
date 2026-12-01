@@ -4902,7 +4902,7 @@
             "description": "Internal Server Error"
           }
         },
-        "summary": "Get maintainers list",
+        "summary": "Get list of all plugin maintainers",
         "tags": [
           "maintainers"
         ]
@@ -5076,7 +5076,7 @@
             "description": "Internal Server Error"
           }
         },
-        "summary": "Get maintainer details",
+        "summary": "Get details of a specific plugin maintainer",
         "tags": [
           "maintainers"
         ]
@@ -5141,7 +5141,7 @@
             "description": "Internal Server Error"
           }
         },
-        "summary": "Get plugin index",
+        "summary": "Get index with the entire list of plugins",
         "tags": [
           "plugins"
         ]
@@ -5245,7 +5245,7 @@
             "description": "Internal Server Error"
           }
         },
-        "summary": "Get SDK plugins",
+        "summary": "Get all plugins made with the Meltano SDK",
         "tags": [
           "plugins"
         ]
@@ -5360,7 +5360,7 @@
             "description": "Internal Server Error"
           }
         },
-        "summary": "Find a plugin",
+        "summary": "Find a plugin by name, type, and optional variant",
         "tags": [
           "plugins"
         ]
@@ -5510,7 +5510,7 @@
             "description": "Internal Server Error"
           }
         },
-        "summary": "Get plugin type index",
+        "summary": "Get index of plugins of a given type",
         "tags": [
           "plugins"
         ]
@@ -5628,7 +5628,7 @@
             "description": "Internal Server Error"
           }
         },
-        "summary": "Get plugin variant",
+        "summary": "Get a specific plugin variant",
         "tags": [
           "plugins"
         ]
@@ -5729,7 +5729,7 @@
             "description": "Internal Server Error"
           }
         },
-        "summary": "Get the default plugin variant",
+        "summary": "Get the default variant of a plugin",
         "tags": [
           "plugins"
         ]
