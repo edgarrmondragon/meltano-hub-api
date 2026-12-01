@@ -4,11 +4,15 @@ services:
       context: .
     ports:
     - "8000:8000"
-    volumes:
-    - ./src/:/app/src
     environment:
       GRANIAN_LOG_LEVEL: "debug"
       GRANIAN_PORT: "8000"
-      GRANIAN_RELOAD: "1"
       GRANIAN_WORKERS: "4"
       RUST_BACKTRACE: "full"
+    # For local development, run `docker compose up --watch` to sync code
+    # changes into the container and restart the server
+    develop:
+      watch:
+      - action: sync+restart
+        path: ./src/hub_api
+        target: /app/lib/python3.15/site-packages/hub_api
