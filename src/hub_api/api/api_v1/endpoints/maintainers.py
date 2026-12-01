@@ -15,7 +15,7 @@ router: fastapi.APIRouter = fastapi.APIRouter()
 
 @router.get(
     "",
-    summary="Get maintainers list",
+    summary="Get list of all plugin maintainers",
     response_model_exclude_none=True,
     operation_id="get_all_maintainers",
 )
@@ -48,7 +48,7 @@ async def get_top_maintainers(
 
 @router.get(
     "/{maintainer}",
-    summary="Get maintainer details",
+    summary="Get details of a specific plugin maintainer",
     response_model_exclude_none=True,
     responses={
         404: {"description": "Maintainer not found", "model": rfc9457.Problem},

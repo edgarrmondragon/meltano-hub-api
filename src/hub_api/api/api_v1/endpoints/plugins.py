@@ -60,7 +60,7 @@ MeltanoVersion = Annotated[
 
 @router.get(
     "/index",
-    summary="Get plugin index",
+    summary="Get index with the entire list of plugins",
     response_model_exclude_none=True,
     operation_id="get_plugin_index",
 )
@@ -71,7 +71,7 @@ async def get_index(hub: dependencies.Hub) -> api_schemas.PluginIndex:
 
 @router.get(
     "/{plugin_type}/index",
-    summary="Get plugin type index",
+    summary="Get index of plugins of a given type",
     response_model_exclude_none=True,
     operation_id="get_plugin_type_index",
 )
@@ -101,7 +101,7 @@ class FindParams(BaseModel):
 
 @router.get(
     "/search",
-    summary="Find a plugin",
+    summary="Find a plugin by name, type, and optional variant",
     responses={
         404: {"description": "Plugin not found", "model": rfc9457.Problem},
     },
@@ -118,7 +118,7 @@ async def find_plugin(
 
 @router.get(
     "/{plugin_type}/{plugin_name}/default",
-    summary="Get the default plugin variant",
+    summary="Get the default variant of a plugin",
     responses={
         404: {"description": "Plugin not found", "model": rfc9457.Problem},
     },
@@ -137,7 +137,7 @@ async def get_default_plugin(
 @router.get(
     "/{plugin_type}/{plugin_name}--{plugin_variant}",
     response_model_exclude_none=True,
-    summary="Get plugin variant",
+    summary="Get a specific plugin variant",
     responses={
         404: {"description": "Plugin variant not found", "model": rfc9457.Problem},
     },
@@ -184,7 +184,7 @@ class MadeWithSDKParams(BaseModel):
     )
 
 
-@router.get("/made-with-sdk", summary="Get SDK plugins", operation_id="get_sdk_plugins")
+@router.get("/made-with-sdk", summary="Get all plugins made with the Meltano SDK", operation_id="get_sdk_plugins")
 async def sdk(
     hub: dependencies.Hub,
     *,
