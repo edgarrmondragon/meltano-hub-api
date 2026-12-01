@@ -21,8 +21,8 @@ dependencies = [
 [dependency-groups]
 build = [
     "platformdirs~=4.9",
+    "ryaml~=0.6",
     "urllib3~=2.8",
-    "yamlstar>=0.1.26",
 ]
 coverage = ["coverage>=7.16.1,<8"]
 dev = [

@@ -18,8 +18,8 @@ lazy from pathlib import Path, PurePosixPath
 
 lazy import platformdirs
 lazy import pydantic
+lazy import ryaml
 lazy import urllib3
-lazy import yamlstar
 
 lazy from hub_api import database, enums
 lazy from hub_api.schemas import meltano, validation
@@ -86,17 +86,17 @@ def download_meltano_hub_archive(*, ref: str = "refs/heads/main", use_cache: boo
     return cached_tree
 
 
-def load_yaml(ys: yamlstar.YAMLStar, path: Path) -> dict[str, dict[str, str]]:
+def load_yaml(path: Path) -> dict[str, dict[str, str]]:
     """Get default variants of a given plugin."""
     with path.open(encoding="utf-8") as f:
-        return ys.load(f.read())  # type: ignore[no-any-return, no-untyped-call]
+        return ryaml.load(f)  # type: ignore[no-any-return]
 
 
-def get_plugin_variants(ys: yamlstar.YAMLStar, plugin_path: Path) -> Generator[tuple[str, dict[str, Any]]]:
+def get_plugin_variants(plugin_path: Path) -> Generator[tuple[str, dict[str, Any]]]:
     """Get plugin variants of a given type."""
     for plugin_file in plugin_path.glob("*.yml"):
-        with plugin_file.open() as f:
-            yield plugin_file.stem, ys.load(f.read())  # type: ignore[no-untyped-call]
+        with plugin_file.open(encoding="utf-8") as f:
+            yield plugin_file.stem, ryaml.load(f)
 
 
 def _build_setting(variant_id: str, setting: meltano.PluginSetting) -> tuple[dict[str, Any], list[dict[str, Any]]]:
@@ -369,10 +369,9 @@ def _insert_variant(  # ruff: ignore[too-many-arguments]
 
 def load_db(path: Path, connection: sqlite3.Connection) -> LoadResult:
     """Load database."""
-    ys = yamlstar.YAMLStar()  # type: ignore[no-untyped-call]
     result = LoadResult(errors=[])
-    default_variants = load_yaml(ys, path.joinpath("default_variants.yml"))
-    maintainers = load_yaml(ys, path.joinpath("maintainers.yml"))
+    default_variants = load_yaml(path.joinpath("default_variants.yml"))
+    maintainers = load_yaml(path.joinpath("maintainers.yml"))
 
     _insert_rows(
         connection,
@@ -397,7 +396,7 @@ def load_db(path: Path, connection: sqlite3.Connection) -> LoadResult:
             plugin_id = f"{plugin_type}.{plugin_name}"
             default_variant_id = f"{plugin_id}.{default_variant}"
 
-            for variant, definition in get_plugin_variants(ys, plugin_path):
+            for variant, definition in get_plugin_variants(plugin_path):
                 result.errors.extend(
                     _insert_variant(
                         connection=connection,
