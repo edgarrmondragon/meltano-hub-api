@@ -294,7 +294,7 @@ source = { editable = "." }
 dependencies = [
     { name = "aiosqlite" },
     { name = "fastapi" },
-    { name = "granian", extra = ["reload"] },
+    { name = "granian" },
     { name = "packaging" },
     { name = "pydantic" },
     { name = "python-json-logger" },
@@ -314,6 +314,7 @@ dev = [
     { name = "coverage" },
     { name = "deptry" },
     { name = "faker" },
+    { name = "granian", extra = ["reload"] },
     { name = "httpx2" },
     { name = "mypy" },
     { name = "platformdirs" },
