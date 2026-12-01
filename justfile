@@ -31,7 +31,7 @@ lock:
 
 # Start the API server
 serve: build-db
-    uv run --no-dev granian --port={{port}} hub_api.main:app
+    GRANIAN_RELOAD=1 uv run granian --port={{port}} hub_api.main:app
 
 # Run pre-commit checks with prek
 [group('test')]
