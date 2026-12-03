@@ -8,6 +8,7 @@ from pydantic import BaseModel as PydanticBaseModel
 from pydantic import ConfigDict, Field, HttpUrl
 
 from hub_api import enums
+from hub_api.constants import API_V1_PREFIX
 from hub_api.schemas import meltano
 
 
@@ -69,7 +70,7 @@ class VariantReference(BaseModel, extra="forbid"):
 
     ref: str = Field(
         description="API URL for the variant",
-        examples=["/meltano/api/v1/plugins/extractors/tap-github--singer-io"],
+        examples=[f"/{API_V1_PREFIX}/plugins/extractors/tap-github--singer-io"],
     )
 
 

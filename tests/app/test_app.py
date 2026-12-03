@@ -15,6 +15,7 @@ lazy from starlette.requests import Request
 lazy from syrupy.extensions.json import JSONSnapshotExtension
 
 from hub_api import database, enums, main
+from hub_api.constants import API_V1_PREFIX
 from hub_api.helpers import compatibility, etag
 
 if TYPE_CHECKING:
@@ -25,7 +26,7 @@ if TYPE_CHECKING:
 def base_url() -> str:
     """The base URL for the test server."""
     faker = Faker()
-    return f"http://{faker.hostname()}"
+    return f"http://{faker.hostname()}/{API_V1_PREFIX}"
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -63,7 +64,7 @@ async def test_http_exception_handler_not_found(api: httpx.AsyncClient) -> None:
 @pytest.mark.asyncio
 async def test_http_exception_handler_method_not_allowed(api: httpx.AsyncClient) -> None:
     """Test that a framework-raised 405 is formatted as an RFC 9457 problem with the correct status and type."""
-    response = await api.post("/meltano/api/v1/plugins/index")
+    response = await api.post("/plugins/index")
     assert response.status_code == http.HTTPStatus.METHOD_NOT_ALLOWED
     assert response.json() == {
         "type": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/405",
@@ -74,8 +75,8 @@ async def test_http_exception_handler_method_not_allowed(api: httpx.AsyncClient)
 
 @pytest.mark.asyncio
 async def test_plugin_index(base_url: str, api: httpx.AsyncClient) -> None:
-    """Test /meltano/api/v1/plugins/extractors/index."""
-    response = await api.get("/meltano/api/v1/plugins/index")
+    """Test /plugins/extractors/index."""
+    response = await api.get("/plugins/index")
     assert response.status_code == http.HTTPStatus.OK
     assert response.json()
 
@@ -90,8 +91,8 @@ async def test_plugin_index(base_url: str, api: httpx.AsyncClient) -> None:
 
 @pytest.mark.asyncio
 async def test_plugin_type_index(base_url: str, api: httpx.AsyncClient) -> None:
-    """Test /meltano/api/v1/plugins/extractors/index."""
-    response = await api.get("/meltano/api/v1/plugins/extractors/index")
+    """Test /plugins/extractors/index."""
+    response = await api.get("/plugins/extractors/index")
     assert response.status_code == http.HTTPStatus.OK
 
     data: dict[str, Any] = response.json()
@@ -106,8 +107,8 @@ async def test_plugin_type_index(base_url: str, api: httpx.AsyncClient) -> None:
 @pytest.mark.parametrize(
     "path",
     [
-        pytest.param("/meltano/api/v1/plugins/index", id="global"),
-        pytest.param("/meltano/api/v1/plugins/extractors/index", id="extractors"),
+        pytest.param("/plugins/index", id="global"),
+        pytest.param("/plugins/extractors/index", id="extractors"),
     ],
 )
 async def test_plugin_index_always_includes_logo_url(api: httpx.AsyncClient, path: str) -> None:
@@ -125,8 +126,8 @@ async def test_plugin_index_always_includes_logo_url(api: httpx.AsyncClient, pat
 
 @pytest.mark.asyncio
 async def test_plugin_search(api: httpx.AsyncClient) -> None:
-    """Test /meltano/api/v1/plugins/search."""
-    response = await api.get("/meltano/api/v1/plugins/search")
+    """Test /plugins/search."""
+    response = await api.get("/plugins/search")
     assert response.status_code == http.HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.json() == {
         "type": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/422",
@@ -143,7 +144,7 @@ async def test_plugin_search(api: httpx.AsyncClient) -> None:
     }
 
     response = await api.get(
-        "/meltano/api/v1/plugins/search",
+        "/plugins/search",
         params={"name": "tap-github"},
         follow_redirects=True,
     )
@@ -151,7 +152,7 @@ async def test_plugin_search(api: httpx.AsyncClient) -> None:
     assert response.json()["name"] == "tap-github"
 
     response = await api.get(
-        "/meltano/api/v1/plugins/search",
+        "/plugins/search",
         params={"name": "tap-unknown"},
         follow_redirects=True,
     )
@@ -164,7 +165,7 @@ async def test_plugin_search(api: httpx.AsyncClient) -> None:
     }
 
     response = await api.get(
-        "/meltano/api/v1/plugins/search",
+        "/plugins/search",
         params={"name": "tap-github", "variant": "unknown"},
         follow_redirects=True,
     )
@@ -177,7 +178,7 @@ async def test_plugin_search(api: httpx.AsyncClient) -> None:
     }
 
     response = await api.get(
-        "/meltano/api/v1/plugins/search",
+        "/plugins/search",
         params={"name": "tap-github", "type": "loaders"},
         follow_redirects=True,
     )
@@ -190,7 +191,7 @@ async def test_plugin_search(api: httpx.AsyncClient) -> None:
     }
 
     response = await api.get(
-        "/meltano/api/v1/plugins/search",
+        "/plugins/search",
         params={"name": "airflow"},
         follow_redirects=True,
     )
@@ -222,8 +223,8 @@ async def test_plugin_details(
     variant: str,
     snapshot: SnapshotAssertion,
 ) -> None:
-    """Test /meltano/api/v1/plugins/extractors/<plugin>--<variant>."""
-    path = f"/meltano/api/v1/plugins/{plugin_type}/{plugin}--{variant}"
+    """Test /plugins/extractors/<plugin>--<variant>."""
+    path = f"/plugins/{plugin_type}/{plugin}--{variant}"
     response = await api.get(path)
     assert response.status_code == http.HTTPStatus.OK
 
@@ -249,15 +250,15 @@ async def test_plugin_index_etag_match(
     headers: dict[str, str],
     compat: compatibility.Compatibility,
 ) -> None:
-    """Test /meltano/api/v1/plugins/stats."""
+    """Test /plugins/stats."""
     expected_etag = etag.ETAGS[compat]
-    response = await api.get("/meltano/api/v1/plugins/index", headers=headers)
+    response = await api.get("/plugins/index", headers=headers)
     assert response.status_code == http.HTTPStatus.OK
     assert response.headers["ETag"] == expected_etag
     assert "extractors" in response.json()
 
     response = await api.get(
-        "/meltano/api/v1/plugins/index",
+        "/plugins/index",
         headers={"If-None-Match": expected_etag, **headers},
     )
     assert response.status_code == http.HTTPStatus.NOT_MODIFIED
@@ -266,8 +267,8 @@ async def test_plugin_index_etag_match(
 
 @pytest.mark.asyncio
 async def test_plugin_type_index_type_not_valid(api: httpx.AsyncClient) -> None:
-    """Test /meltano/api/v1/plugins/<invalid_type>/index."""
-    response = await api.get("/meltano/api/v1/plugins/unknown/index")
+    """Test /plugins/<invalid_type>/index."""
+    response = await api.get("/plugins/unknown/index")
     assert response.status_code == http.HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.json() == {
         "type": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/422",
@@ -289,8 +290,8 @@ async def test_plugin_type_index_type_not_valid(api: httpx.AsyncClient) -> None:
 
 @pytest.mark.asyncio
 async def test_plugin_variant_not_found(api: httpx.AsyncClient) -> None:
-    """Test /meltano/api/v1/plugins/extractors/<plugin>--<variant>."""
-    response = await api.get("/meltano/api/v1/plugins/extractors/tap-github--unknown")
+    """Test /plugins/extractors/<plugin>--<variant>."""
+    response = await api.get("/plugins/extractors/tap-github--unknown")
     assert response.status_code == http.HTTPStatus.NOT_FOUND
     assert response.json() == {
         "type": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/404",
@@ -302,8 +303,8 @@ async def test_plugin_variant_not_found(api: httpx.AsyncClient) -> None:
 
 @pytest.mark.asyncio
 async def test_sdk_filter(api: httpx.AsyncClient) -> None:
-    """Test /meltano/api/v1/plugins/made-with-sdk."""
-    response = await api.get("/meltano/api/v1/plugins/made-with-sdk")
+    """Test /plugins/made-with-sdk."""
+    response = await api.get("/plugins/made-with-sdk")
     assert response.status_code == http.HTTPStatus.OK
 
     plugins = response.json()
@@ -312,8 +313,8 @@ async def test_sdk_filter(api: httpx.AsyncClient) -> None:
 
 @pytest.mark.asyncio
 async def test_hub_stats(api: httpx.AsyncClient) -> None:
-    """Test /meltano/api/v1/plugins/stats."""
-    response = await api.get("/meltano/api/v1/plugins/stats")
+    """Test /plugins/stats."""
+    response = await api.get("/plugins/stats")
     assert response.status_code == http.HTTPStatus.OK
 
     stats = response.json()
@@ -322,8 +323,8 @@ async def test_hub_stats(api: httpx.AsyncClient) -> None:
 
 @pytest.mark.asyncio
 async def test_maintainers(api: httpx.AsyncClient) -> None:
-    """Test /meltano/api/v1/maintainers."""
-    response = await api.get("/meltano/api/v1/maintainers", follow_redirects=True)
+    """Test /maintainers."""
+    response = await api.get("/maintainers", follow_redirects=True)
     assert response.status_code == http.HTTPStatus.OK
 
     data = response.json()
@@ -334,8 +335,8 @@ async def test_maintainers(api: httpx.AsyncClient) -> None:
 
 @pytest.mark.asyncio
 async def test_maintainer_details(api: httpx.AsyncClient) -> None:
-    """Test /meltano/api/v1/maintainers."""
-    response = await api.get("/meltano/api/v1/maintainers/reservoir-data")
+    """Test /maintainers."""
+    response = await api.get("/maintainers/reservoir-data")
     assert response.status_code == http.HTTPStatus.OK
 
     maintainer = response.json()
@@ -347,8 +348,8 @@ async def test_maintainer_details(api: httpx.AsyncClient) -> None:
 
 @pytest.mark.asyncio
 async def test_maintainer_not_found(api: httpx.AsyncClient) -> None:
-    """Test /meltano/api/v1/maintainers."""
-    response = await api.get("/meltano/api/v1/maintainers/not-a-maintainer", follow_redirects=True)
+    """Test /maintainers."""
+    response = await api.get("/maintainers/not-a-maintainer", follow_redirects=True)
     assert response.status_code == http.HTTPStatus.NOT_FOUND
 
     assert response.json() == {
@@ -361,9 +362,9 @@ async def test_maintainer_not_found(api: httpx.AsyncClient) -> None:
 
 @pytest.mark.asyncio
 async def test_top_maintainers(api: httpx.AsyncClient) -> None:
-    """Test /meltano/api/v1/maintainers."""
+    """Test /maintainers."""
     n = 3
-    response = await api.get("/meltano/api/v1/maintainers/top", params={"count": n})
+    response = await api.get("/maintainers/top", params={"count": n})
     assert response.status_code == http.HTTPStatus.OK
 
     maintainers = response.json()
@@ -372,8 +373,8 @@ async def test_top_maintainers(api: httpx.AsyncClient) -> None:
 
 @pytest.mark.asyncio
 async def test_default_plugin(api: httpx.AsyncClient) -> None:
-    """Test /meltano/api/v1/plugins/extractors/tap-github/default."""
-    response = await api.get("/meltano/api/v1/plugins/extractors/tap-github/default")
+    """Test /plugins/extractors/tap-github/default."""
+    response = await api.get("/plugins/extractors/tap-github/default")
     assert response.status_code == http.HTTPStatus.TEMPORARY_REDIRECT
     assert response.is_redirect
     assert response.headers["Location"].endswith("extractors/tap-github--meltanolabs")
@@ -383,13 +384,13 @@ async def test_default_plugin(api: httpx.AsyncClient) -> None:
 async def test_gzip_encoding(api: httpx.AsyncClient) -> None:
     """Test GZIP encoding."""
     # Large response should be compressed
-    response = await api.get("/meltano/api/v1/plugins/index", headers={"Accept-Encoding": "gzip"})
+    response = await api.get("/plugins/index", headers={"Accept-Encoding": "gzip"})
     assert response.status_code == http.HTTPStatus.OK
     assert response.headers["Content-Encoding"] == "gzip"
     assert response.headers["Content-Type"] == "application/json"
 
     # Small response should not be compressed
-    response = await api.get("/meltano/api/v1/plugins/orchestrators/index", headers={"Accept-Encoding": "gzip"})
+    response = await api.get("/plugins/orchestrators/index", headers={"Accept-Encoding": "gzip"})
     assert response.status_code == http.HTTPStatus.OK
     assert "Content-Encoding" not in response.headers
     assert response.headers["Content-Type"] == "application/json"
@@ -399,7 +400,7 @@ async def test_gzip_encoding(api: httpx.AsyncClient) -> None:
 async def test_zstd_encoding(api: httpx.AsyncClient) -> None:
     """Test ZSTD encoding."""
     # Large response should be compressed with zstd
-    response = await api.get("/meltano/api/v1/plugins/index", headers={"Accept-Encoding": "zstd"})
+    response = await api.get("/plugins/index", headers={"Accept-Encoding": "zstd"})
     assert response.status_code == http.HTTPStatus.OK
     assert response.headers["Content-Encoding"] == "zstd"
     assert response.headers["Content-Type"] == "application/json"
@@ -407,7 +408,7 @@ async def test_zstd_encoding(api: httpx.AsyncClient) -> None:
     assert "Accept-Encoding" in response.headers["Vary"]
 
     # Small response should not be compressed
-    response = await api.get("/meltano/api/v1/plugins/orchestrators/index", headers={"Accept-Encoding": "zstd"})
+    response = await api.get("/plugins/orchestrators/index", headers={"Accept-Encoding": "zstd"})
     assert response.status_code == http.HTTPStatus.OK
     assert "Content-Encoding" not in response.headers
     assert response.headers["Content-Type"] == "application/json"
@@ -417,22 +418,22 @@ async def test_zstd_encoding(api: httpx.AsyncClient) -> None:
 async def test_compression_negotiation(api: httpx.AsyncClient) -> None:
     """Test compression algorithm negotiation."""
     # Client accepts both gzip and zstd - should prefer zstd
-    response = await api.get("/meltano/api/v1/plugins/index", headers={"Accept-Encoding": "gzip, zstd"})
+    response = await api.get("/plugins/index", headers={"Accept-Encoding": "gzip, zstd"})
     assert response.status_code == http.HTTPStatus.OK
     assert response.headers["Content-Encoding"] == "zstd"
 
     # Client accepts both with different order - should still prefer zstd
-    response = await api.get("/meltano/api/v1/plugins/index", headers={"Accept-Encoding": "zstd, gzip"})
+    response = await api.get("/plugins/index", headers={"Accept-Encoding": "zstd, gzip"})
     assert response.status_code == http.HTTPStatus.OK
     assert response.headers["Content-Encoding"] == "zstd"
 
     # Client only accepts gzip
-    response = await api.get("/meltano/api/v1/plugins/index", headers={"Accept-Encoding": "gzip"})
+    response = await api.get("/plugins/index", headers={"Accept-Encoding": "gzip"})
     assert response.status_code == http.HTTPStatus.OK
     assert response.headers["Content-Encoding"] == "gzip"
 
     # Client only accepts zstd
-    response = await api.get("/meltano/api/v1/plugins/index", headers={"Accept-Encoding": "zstd"})
+    response = await api.get("/plugins/index", headers={"Accept-Encoding": "zstd"})
     assert response.status_code == http.HTTPStatus.OK
     assert response.headers["Content-Encoding"] == "zstd"
 
@@ -441,17 +442,17 @@ async def test_compression_negotiation(api: httpx.AsyncClient) -> None:
 async def test_no_compression_when_not_accepted(api: httpx.AsyncClient) -> None:
     """Test that no compression is applied when client doesn't support gzip or zstd."""
     # Client accepts only deflate (not supported)
-    response = await api.get("/meltano/api/v1/plugins/index", headers={"Accept-Encoding": "deflate"})
+    response = await api.get("/plugins/index", headers={"Accept-Encoding": "deflate"})
     assert response.status_code == http.HTTPStatus.OK
     assert "Content-Encoding" not in response.headers
 
     # Client accepts only br (not supported)
-    response = await api.get("/meltano/api/v1/plugins/index", headers={"Accept-Encoding": "br"})
+    response = await api.get("/plugins/index", headers={"Accept-Encoding": "br"})
     assert response.status_code == http.HTTPStatus.OK
     assert "Content-Encoding" not in response.headers
 
     # Client explicitly disables compression with identity
-    response = await api.get("/meltano/api/v1/plugins/index", headers={"Accept-Encoding": "identity"})
+    response = await api.get("/plugins/index", headers={"Accept-Encoding": "identity"})
     assert response.status_code == http.HTTPStatus.OK
     assert "Content-Encoding" not in response.headers
 
@@ -459,12 +460,12 @@ async def test_no_compression_when_not_accepted(api: httpx.AsyncClient) -> None:
 @pytest.mark.asyncio
 async def test_vary_header(api: httpx.AsyncClient) -> None:
     """Test that Vary header is set correctly for caching."""
-    response = await api.get("/meltano/api/v1/plugins/index", headers={"Accept-Encoding": "zstd"})
+    response = await api.get("/plugins/index", headers={"Accept-Encoding": "zstd"})
     assert response.status_code == http.HTTPStatus.OK
     assert "Vary" in response.headers
     assert "Accept-Encoding" in response.headers["Vary"]
 
-    response = await api.get("/meltano/api/v1/plugins/index", headers={"Accept-Encoding": "gzip"})
+    response = await api.get("/plugins/index", headers={"Accept-Encoding": "gzip"})
     assert response.status_code == http.HTTPStatus.OK
     assert "Vary" in response.headers
     assert "Accept-Encoding" in response.headers["Vary"]
@@ -474,13 +475,13 @@ async def test_vary_header(api: httpx.AsyncClient) -> None:
 async def test_parse_accept_encoding_edge_cases(api: httpx.AsyncClient) -> None:
     """Test edge cases in Accept-Encoding parsing."""
     # Test with quality factors and mixed encodings (gzip with semicolon in value)
-    response = await api.get("/meltano/api/v1/plugins/index", headers={"Accept-Encoding": "gzip, deflate, br"})
+    response = await api.get("/plugins/index", headers={"Accept-Encoding": "gzip, deflate, br"})
     assert response.status_code == http.HTTPStatus.OK
     # Should use gzip since deflate and br are not supported
     assert response.headers.get("Content-Encoding") == "gzip"
 
     # Test with only zstd in a complex header
-    response = await api.get("/meltano/api/v1/plugins/index", headers={"Accept-Encoding": "deflate, zstd, br"})
+    response = await api.get("/plugins/index", headers={"Accept-Encoding": "deflate, zstd, br"})
     assert response.status_code == http.HTTPStatus.OK
     assert response.headers.get("Content-Encoding") == "zstd"
 

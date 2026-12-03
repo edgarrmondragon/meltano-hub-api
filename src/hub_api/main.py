@@ -13,6 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException
 
 from hub_api import api, database, exception_handlers, exceptions
+from hub_api.constants import API_V1_PREFIX
 from hub_api.helpers import compression, etag
 from hub_api.schemas import rfc9457
 
@@ -68,5 +69,5 @@ app.add_exception_handler(RequestValidationError, exception_handlers.request_val
 app.add_exception_handler(exceptions.BadParameterError, exception_handlers.bad_parameter_exception_handler)  # type: ignore[arg-type] # ty: ignore[invalid-argument-type] # pyrefly: ignore[bad-argument-type]
 app.add_exception_handler(exceptions.NotFoundError, exception_handlers.not_found_exception_handler)  # type: ignore[arg-type] # ty: ignore[invalid-argument-type] # pyrefly: ignore[bad-argument-type]
 
-app.include_router(api.v1.api.router, prefix="/meltano/api/v1")
+app.include_router(api.v1.api.router, prefix=f"/{API_V1_PREFIX}")
 app.mount("/assets", staticfiles.StaticFiles(packages=[("hub_api.static", "assets")]), name="assets")

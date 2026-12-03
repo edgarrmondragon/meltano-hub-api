@@ -7,15 +7,17 @@ lazy import urllib.parse
 
 lazy import pydantic
 
-from hub_api import enums, exceptions, ids
-from hub_api.helpers import compatibility
+from hub_api import exceptions
+lazy from hub_api import enums
+lazy from hub_api.constants import API_V1_PREFIX, BASE_HUB_URL
+lazy from hub_api.helpers import compatibility
 lazy from hub_api.schemas import api as api_schemas
 lazy from hub_api.schemas import meltano
 
 if TYPE_CHECKING:
-    lazy import aiosqlite
+    import aiosqlite
 
-BASE_HUB_URL = "https://hub.meltano.com"
+    from hub_api import ids
 
 
 async def fetch_one_dict(db: aiosqlite.Connection, sql: str, params: dict[str, Any]) -> dict[str, Any] | None:
@@ -81,7 +83,7 @@ def _build_variant_path(
     plugin_type: enums.PluginTypeEnum,
     plugin_name: str,
     plugin_variant: str,
-    base_url: str,
+    url_prefix: str,
 ) -> str:
     """Build variant URL.
 
@@ -94,7 +96,7 @@ def _build_variant_path(
     Returns:
         Variant URL.
     """
-    prefix = f"{base_url}meltano/api/v1/plugins"
+    prefix = f"{url_prefix}/plugins"
     return f"{prefix}/{plugin_type.value}/{plugin_name}--{plugin_variant}"
 
 
@@ -138,11 +140,11 @@ class MeltanoHub:
         *,
         db: aiosqlite.Connection,
         base_url: str,
-        base_hub_url: str = BASE_HUB_URL,
+        base_hub_url: str | None = None,
     ) -> None:
         self.db: aiosqlite.Connection = db
-        self.base_url: str = base_url
-        self.base_hub_url: str = base_hub_url
+        self._url_prefix = urllib.parse.urljoin(base_url, API_V1_PREFIX)
+        self.base_hub_url: str = base_hub_url if base_hub_url is not None else BASE_HUB_URL
 
     async def _get_variant_capabilities(self: MeltanoHub, variant_id: str) -> list[str]:
         sql = "SELECT name FROM capabilities WHERE variant_id = :variant_id"
@@ -310,8 +312,9 @@ class MeltanoHub:
         self,
         variant_id: ids.VariantID,
         *,
-        meltano_version: compatibility.VersionTuple = compatibility.LATEST,
+        meltano_version: compatibility.VersionTuple | None = None,
     ) -> api_schemas.PluginDetails:
+        version = meltano_version if meltano_version is not None else compatibility.LATEST
         try:
             details = await self._variant_details(variant_id.as_db_id())
         except ValueError:
@@ -321,10 +324,10 @@ class MeltanoHub:
                 variant_name=variant_id.plugin_variant,
             ) from None
 
-        if meltano_version < (3, 9):
+        if version < (3, 9):
             details.settings = _convert_decimal_to_integer(details.settings)
 
-        if meltano_version < (3, 3):
+        if version < (3, 3):
             for setting in details.settings:
                 setting.root.sensitive = None
 
@@ -345,7 +348,7 @@ class MeltanoHub:
                 plugin_type=enums.PluginTypeEnum(result["plugin_type"]),
                 plugin_name=result["name"],
                 plugin_variant=result["variant"],
-                base_url=self.base_url,
+                url_prefix=self._url_prefix,
             )
 
         raise PluginNotFoundError(plugin_name=plugin_id.plugin_name, plugin_type=plugin_id.plugin_type)
@@ -396,7 +399,7 @@ class MeltanoHub:
                     plugin_type=plugin_type,
                     plugin_name=plugin_name,
                     plugin_variant=variant_name,
-                    base_url=self.base_url,
+                    url_prefix=self._url_prefix,
                 ),
             )
 
@@ -438,7 +441,7 @@ class MeltanoHub:
                     plugin_type=plugin_type,
                     plugin_name=plugin_name,
                     plugin_variant=variant_name,
-                    base_url=self.base_url,
+                    url_prefix=self._url_prefix,
                 ),
             )
 
@@ -479,7 +482,7 @@ class MeltanoHub:
                     plugin_type=enums.PluginTypeEnum(row["plugin_type"]),
                     plugin_name=row["plugin"],
                     plugin_variant=row["variant"],
-                    base_url=self.base_url,
+                    url_prefix=self._url_prefix,
                 ),
             )
             for row in result
@@ -506,7 +509,7 @@ class MeltanoHub:
         maintainers = []
         for row in result:
             maintainer_dict = dict(row)
-            maintainer_dict["links"] = {"details": f"/meltano/v1/maintainers/{row['id']}"}
+            maintainer_dict["links"] = {"details": f"{self._url_prefix}/maintainers/{row['id']}"}
             maintainers.append(api_schemas.Maintainer.model_validate(maintainer_dict))
         return api_schemas.MaintainersList(maintainers=maintainers)
 
@@ -542,7 +545,7 @@ class MeltanoHub:
                     plugin_type=enums.PluginTypeEnum(v["plugin_type"]),
                     plugin_name=v["plugin_name"],
                     plugin_variant=v["variant"],
-                    base_url=self.base_url,
+                    url_prefix=self._url_prefix,
                 )
                 for v in variants
             },
