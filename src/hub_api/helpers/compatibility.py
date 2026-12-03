@@ -11,7 +11,7 @@ lazy from starlette.requests import Request
 
 type VersionTuple = tuple[int, int]
 
-LATEST = (999, 999)
+LATEST: VersionTuple = (999, 999)
 USER_AGENT_PATTERN: re.Pattern[str] = re.compile(r"^Meltano/(?P<version>[a-z0-9.]+)$")
 
 
