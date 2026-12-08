@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.9
+# syntax=docker/dockerfile:1.29
 # Layout based on https://hynek.me/articles/docker-uv/
 ARG PYTHON_VERSION=3.15
 # Set to "-dev" to build the final image on the dev variant (shell, apt), e.g.
