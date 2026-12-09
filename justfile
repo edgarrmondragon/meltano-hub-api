@@ -31,7 +31,7 @@ lock:
 
 # Start the API server
 serve: build-db
-    HUB_API_RELOAD=1 uv run hub-api --port={{port}}
+    uv run hub-api --port={{port}}
 
 # Run pre-commit checks with prek
 [group('test')]
