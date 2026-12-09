@@ -135,6 +135,7 @@ addopts = ["--durations=5", "-ra"]
 asyncio_default_fixture_loop_scope = "session"
 filterwarnings = [
     "error",
+    "once:The opentelemetry._logs module is deprecated:DeprecationWarning",
 ]
 log_level = "INFO"
 minversion = "9"
