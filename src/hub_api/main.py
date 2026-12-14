@@ -30,7 +30,7 @@ view their details, and download the necessary files to install them.
 
 
 @asynccontextmanager
-async def lifespan(app: fastapi.FastAPI) -> AsyncGenerator[None]:  # ruff: ignore[unused-function-argument]
+async def lifespan(app: fastapi.FastAPI) -> AsyncGenerator[None]:  # ruff: ignore[unused-function-parameter]
     etag.init(database.get_db_path())
     yield
 

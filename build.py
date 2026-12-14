@@ -1,4 +1,4 @@
-# ruff: file-ignore[hardcoded-sql-expression, print]
+# ruff: file-ignore[suspicious-sql-string-construction, print]
 # pyrefly: ignore-errors[unused-call-result]
 
 from __future__ import annotations
@@ -214,7 +214,7 @@ def _match_plugin(
     return plugin
 
 
-def _insert_variant(  # ruff: ignore[too-many-arguments]
+def _insert_variant(  # ruff: ignore[too-many-parameters]
     *,
     connection: sqlite3.Connection,
     variant: str,

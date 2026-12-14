@@ -13,7 +13,7 @@ lazy from hub_api import exceptions
 lazy from hub_api.schemas import rfc9457
 
 
-def http_exception_handler(request: fastapi.Request, exc: HTTPException) -> Response:  # ruff: ignore[unused-function-argument]
+def http_exception_handler(request: fastapi.Request, exc: HTTPException) -> Response:  # ruff: ignore[unused-function-parameter]
     headers = getattr(exc, "headers", None)
     if not is_body_allowed_for_status_code(exc.status_code):
         return Response(status_code=exc.status_code, headers=headers)
@@ -30,7 +30,7 @@ def http_exception_handler(request: fastapi.Request, exc: HTTPException) -> Resp
     )
 
 
-def request_validation_exception_handler(request: fastapi.Request, exc: RequestValidationError) -> JSONResponse:  # ruff: ignore[unused-function-argument]
+def request_validation_exception_handler(request: fastapi.Request, exc: RequestValidationError) -> JSONResponse:  # ruff: ignore[unused-function-parameter]
     return JSONResponse(
         status_code=http.HTTPStatus.UNPROCESSABLE_ENTITY,
         media_type=rfc9457.MEDIA_TYPE,
@@ -43,7 +43,7 @@ def request_validation_exception_handler(request: fastapi.Request, exc: RequestV
     )
 
 
-def bad_parameter_exception_handler(request: fastapi.Request, exc: exceptions.BadParameterError) -> Response:  # ruff: ignore[unused-function-argument]
+def bad_parameter_exception_handler(request: fastapi.Request, exc: exceptions.BadParameterError) -> Response:  # ruff: ignore[unused-function-parameter]
     return JSONResponse(
         status_code=http.HTTPStatus.BAD_REQUEST,
         media_type=rfc9457.MEDIA_TYPE,
@@ -57,7 +57,7 @@ def bad_parameter_exception_handler(request: fastapi.Request, exc: exceptions.Ba
 
 
 def not_found_exception_handler(
-    request: fastapi.Request,  # ruff: ignore[unused-function-argument]
+    request: fastapi.Request,  # ruff: ignore[unused-function-parameter]
     exc: exceptions.NotFoundError,
 ) -> JSONResponse:
     return JSONResponse(

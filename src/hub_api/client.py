@@ -183,7 +183,7 @@ class MeltanoHub:
         setting_ids = [s["id"] for s in settings_rows]
         if setting_ids:
             placeholders = ",".join(f":sid{i}" for i in range(len(setting_ids)))
-            aliases_sql = f"SELECT setting_id, name FROM setting_aliases WHERE setting_id IN ({placeholders})"  # ruff: ignore[hardcoded-sql-expression]
+            aliases_sql = f"SELECT setting_id, name FROM setting_aliases WHERE setting_id IN ({placeholders})"  # ruff: ignore[suspicious-sql-string-construction]
             aliases_params = {f"sid{i}": sid for i, sid in enumerate(setting_ids)}
             aliases_rows = await fetch_all_dicts(self.db, aliases_sql, aliases_params)
 
