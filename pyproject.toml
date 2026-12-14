@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [
     "aiosqlite==0.22.1",
-    "fastapi==0.165.0",
+    "fastapi==0.165.2",
     "granian==2.8.10",
     "packaging==26.4",
     "pydantic==2.14.4",
@@ -135,7 +135,6 @@ addopts = ["--durations=5", "-ra"]
 asyncio_default_fixture_loop_scope = "session"
 filterwarnings = [
     "error",
-    "once:The opentelemetry._logs module is deprecated:DeprecationWarning",
 ]
 log_level = "INFO"
 minversion = "9"
