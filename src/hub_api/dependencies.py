@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated
 
 import fastapi
 
-from hub_api import client, database
+from hub_api import client
 
 if TYPE_CHECKING:
     lazy from collections.abc import AsyncGenerator
@@ -14,11 +14,9 @@ if TYPE_CHECKING:
 
 async def get_hub(request: fastapi.Request) -> AsyncGenerator[client.MeltanoHub]:
     """Get a Meltano hub instance."""
-    db = await database.open_db()
-    try:
-        yield client.MeltanoHub(db=db, base_url=str(request.base_url))
-    finally:
-        await db.close()
+    async with client.get_client(str(request.base_url)) as hub:
+        # FastAPI wraps yield dependencies in asynccontextmanager, so cleanup is deterministic
+        yield hub  # ruff: ignore[yield-in-context-manager-in-async-generator]
 
 
 Hub = Annotated[client.MeltanoHub, fastapi.Depends(get_hub)]

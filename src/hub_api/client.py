@@ -1,14 +1,16 @@
 from __future__ import annotations
 
+import contextlib
 from typing import TYPE_CHECKING, Any, assert_never
 lazy import collections
 lazy import json
 lazy import urllib.parse
+lazy from collections.abc import AsyncGenerator
 
 lazy import pydantic
 
 from hub_api import exceptions
-lazy from hub_api import enums
+lazy from hub_api import database, enums
 lazy from hub_api.constants import API_V1_PREFIX, BASE_HUB_URL
 lazy from hub_api.helpers import compatibility
 lazy from hub_api.schemas import api as api_schemas
@@ -18,6 +20,16 @@ if TYPE_CHECKING:
     import aiosqlite
 
     from hub_api import ids
+
+
+@contextlib.asynccontextmanager
+async def get_client(base_url: str) -> AsyncGenerator[MeltanoHub]:
+    """Get a Hub client."""
+    db = await database.open_db()
+    try:
+        yield MeltanoHub(db=db, base_url=base_url)
+    finally:
+        await db.close()
 
 
 async def fetch_one_dict(db: aiosqlite.Connection, sql: str, params: dict[str, Any]) -> dict[str, Any] | None:

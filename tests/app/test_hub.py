@@ -27,11 +27,8 @@ def base_url() -> str:
 @pytest_asyncio.fixture
 async def hub(base_url: str) -> AsyncGenerator[client.MeltanoHub]:
     """Get a Meltano hub instance."""
-    db = await database.open_db()
-    try:
-        yield client.MeltanoHub(db=db, base_url=base_url)
-    finally:
-        await db.close()
+    async with client.get_client(base_url) as hub:
+        yield hub
 
 
 def test_plugin_id() -> None:
