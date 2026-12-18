@@ -7,7 +7,7 @@ ref := "main"
 build: update pre-commit typing coverage
 
 # Re-build the plugin database
-build-db $ONLY_GROUP="build":
+build-db:
     uv run python -I build.py --git-ref={{ref}} --exit-zero
 
 # Update all dependencies
@@ -46,12 +46,12 @@ typing:
 
 # Run tests
 [group('test')]
-test $ONLY_GROUP="tests": build-db
+test: build-db
     uv run pytest
 
 # Compute test coverage
 [group('test')]
-coverage $ONLY_GROUP="tests": build-db
+coverage: build-db
     uv run coverage run -m pytest -v
     uv run coverage combine --keep
     uv run coverage report --fail-under=100 --show-missing
@@ -60,3 +60,16 @@ coverage $ONLY_GROUP="tests": build-db
 [group('test')]
 api host="127.0.0.1": build-db
     uvx --from=schemathesis st run http://{{host}}:{{port}}/openapi.json
+
+# Run the OWASP Offensive API Tester checks
+[group('test')]
+owasp host="127.0.0.1": build-db
+    uvx --with offat \
+        offat \
+        --server http://127.0.0.1:8000 \
+        --file http://127.0.0.1:8000/openapi.json \
+        --rate-limit 120 \
+        --capture-failed \
+        --headers 'User-Agent: offat' \
+        --format json \
+        --output ./offat-tmp/results.json

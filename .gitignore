@@ -1,4 +1,7 @@
 **/.schemathesis/
+schemathesis-results.xml
+
+offat-tmp/
 
 # Data
 plugins.db
