@@ -89,7 +89,7 @@ def download_meltano_hub_archive(*, ref: str = "refs/heads/main", use_cache: boo
 def load_yaml(path: Path) -> dict[str, dict[str, str]]:
     """Get default variants of a given plugin."""
     with path.open(encoding="utf-8") as f:
-        return ryaml.load(f)  # type: ignore[no-any-return]
+        return ryaml.load(f)  # mypy: ignore[no-any-return]
 
 
 def get_plugin_variants(plugin_path: Path) -> Generator[tuple[str, dict[str, Any]]]:
@@ -171,7 +171,7 @@ def _insert_row(connection: sqlite3.Connection, table: str, row: dict[str, Any])
     placeholders = ", ".join(f":{col}" for col in column_names)
     query = f"INSERT INTO {table} ({columns}) VALUES ({placeholders}) RETURNING *"
     cursor = connection.execute(query, row)
-    return cursor.fetchone()  # type: ignore[no-any-return]
+    return cursor.fetchone()  # mypy: ignore[no-any-return]
 
 
 def _insert_rows(connection: sqlite3.Connection, table: str, rows: Sequence[dict[str, Any]]) -> None:

@@ -67,7 +67,6 @@ app: fastapi.FastAPI = fastapi.FastAPI(
 )
 app.add_middleware(compression.CompressionMiddleware, minimum_size=1000)
 app.add_middleware(etag.ETagMiddleware)
-
 app.include_router(api.v1.api.router, prefix=f"/{API_V1_PREFIX}")
 app.mount("/assets", staticfiles.StaticFiles(packages=[("hub_api.static", "assets")]), name="assets")
 

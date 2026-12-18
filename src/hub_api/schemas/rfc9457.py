@@ -38,7 +38,7 @@ _FIELD_TITLE_MAPPING = frozendict(
 
 @with_config(ConfigDict(field_title_generator=lambda n, _fi: _FIELD_TITLE_MAPPING[n]))
 class ValidationError(TypedDict, total=False):
-    ctx: dict  # type: ignore[type-arg] # pyrefly: ignore[implicit-any-type-argument]
+    ctx: dict  # mypy: ignore[type-arg] # pyrefly: ignore[implicit-any-type-argument]
     input: Any
     loc: Required[list[str | int]]
     msg: Required[str]
