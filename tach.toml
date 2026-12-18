@@ -25,8 +25,8 @@ depends_on = [
     "hub_api.enums",
     "hub_api.exceptions",
     "hub_api.helpers.compatibility",
-    "hub_api.ids",
     "hub_api.schemas",
+    "hub_api.database",
 ]
 
 [[modules]]
@@ -37,7 +37,6 @@ depends_on = []
 path = "hub_api.dependencies"
 depends_on = [
     "hub_api.client",
-    "hub_api.database",
 ]
 
 [[modules]]
@@ -47,13 +46,6 @@ depends_on = []
 [[modules]]
 path = "hub_api.exceptions"
 depends_on = []
-
-[[modules]]
-path = "hub_api.exception_handlers"
-depends_on = [
-    "hub_api.exceptions",
-    "hub_api.schemas",
-]
 
 [[modules]]
 path = "hub_api.helpers.compatibility"
@@ -80,7 +72,6 @@ path = "hub_api.main"
 depends_on = [
     "hub_api.api",
     "hub_api.database",
-    "hub_api.exception_handlers",
     "hub_api.exceptions",
     "hub_api.helpers.compression",
     "hub_api.helpers.etag",
