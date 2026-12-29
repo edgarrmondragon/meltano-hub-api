@@ -8,6 +8,15 @@
     "edgarrmondragon/.github//renovate/uv.json5",
   ],
 
+  // Temporary: show why PyPI JSON lookups fail
+  // https://github.com/renovatebot/renovate/discussions/48967
+  "logLevelRemap": [
+    {
+      "matchMessage": "Looking up pypi simple dependency via fallback",
+      "newLogLevel": "info",
+    },
+  ],
+
   // https://docs.renovatebot.com/configuration-options/#packagerules
   "packageRules": [
     {
