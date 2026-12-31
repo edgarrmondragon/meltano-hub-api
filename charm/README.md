@@ -2,8 +2,6 @@
 
 These steps run [hub-api](https://github.com/edgarrmondragon/hub-api/) on a local MicroK8s cluster, using the repository's existing Dockerfile and a small custom charm. Both amd64 and arm64 (including Apple Silicon) are covered.
 
-> **Status:** untested. The charm and commands have not been built or deployed.
-
 ## 0. Get an Ubuntu environment
 
 **Ubuntu Linux:** use your machine directly and go to step 1. These steps assume 26.04 LTS.
@@ -63,102 +61,14 @@ sudo docker push localhost:32000/hub-api:v1
 
 The build downloads the Meltano Hub data and bakes it into `plugins.db`.
 
-## 3. Create the charm
+## 3. Inspect the charm
 
 From the repository root:
 
 ```bash
-mkdir -p charm/src
 cd charm
-```
-
-`charmcraft.yaml`:
-
-```yaml
-type: charm
-name: hub-api
-title: Hub API
-summary: Alternative Meltano Hub API.
-description: Runs the hub-api container image.
-
-base: ubuntu@26.04
-platforms:
-  amd64:
-  arm64:
-
-parts:
-  charm:
-    plugin: uv
-    source: .
-    build-snaps:
-      - astral-uv
-
-containers:
-  api:
-    resource: api-image
-
-resources:
-  api-image:
-    type: oci-image
-    description: Image built from the hub-api Dockerfile.
-```
-
-`pyproject.toml`:
-
-```toml
-[project]
-name = "hub-api-charm"
-version = "0.0.1"
-requires-python = ">=3.14"
-dependencies = [
-    "ops>=3,<4",
-]
-```
-
-`src/charm.py`:
-
-```python
-#!/usr/bin/env python3
-"""Charm for hub-api."""
-
-import ops
-
-PORT = 8000
-
-
-class HubApiCharm(ops.CharmBase):
-    def __init__(self, framework: ops.Framework):
-        super().__init__(framework)
-        framework.observe(self.on["api"].pebble_ready, self._start)
-
-    def _start(self, event: ops.PebbleReadyEvent):
-        event.workload.add_layer(
-            "api",
-            {
-                "services": {
-                    "api": {
-                        "override": "replace",
-                        "command": "/app/bin/hub-api",
-                        "startup": "enabled",
-                        "environment": {
-                            "DB_PATH": "/app/plugins.db",
-                            "HUB_API_HOST": "0.0.0.0",
-                            "HUB_API_PORT": str(PORT),
-                            "HUB_API_INTERFACE": "asgi",
-                            "HUB_API_LOG_ACCESS_ENABLED": "1",
-                        },
-                    }
-                }
-            },
-            combine=True,
-        )
-        event.workload.replan()
-        self.unit.set_ports(PORT)
-        self.unit.status = ops.ActiveStatus()
-
-
-if __name__ == "__main__":
-    ops.main(HubApiCharm)
+cat charmcraft.yaml
+cat src/charm.py
 ```
 
 ## 4. Pack and deploy

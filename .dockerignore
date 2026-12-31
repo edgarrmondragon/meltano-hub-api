@@ -1,3 +1,6 @@
+# juju
+charm/
+
 # flyctl launch added from .gitignore
 # Data
 **/plugins.db

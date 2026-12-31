@@ -30,7 +30,14 @@ class HubApiCharm(ops.CharmBase):
                             "HUB_API_LOG_ACCESS_ENABLED": "1",
                         },
                     }
-                }
+                },
+                "checks": {
+                    "api-ready": {
+                        "override": "replace",
+                        "level": "ready",
+                        "tcp": {"port": PORT},
+                    }
+                },
             },
             combine=True,
         )
