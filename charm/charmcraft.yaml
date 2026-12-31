@@ -1,0 +1,26 @@
+type: charm
+name: hub-api
+title: Hub API
+summary: Alternative Meltano Hub API.
+description: Runs the hub-api container image.
+
+base: ubuntu@26.04
+platforms:
+  amd64:
+  arm64:
+
+parts:
+  charm:
+    plugin: uv
+    source: .
+    build-snaps:
+      - astral-uv
+
+containers:
+  api:
+    resource: api-image
+
+resources:
+  api-image:
+    type: oci-image
+    description: Image built from the hub-api Dockerfile.
