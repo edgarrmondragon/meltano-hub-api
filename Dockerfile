@@ -7,7 +7,7 @@ ARG PYTHON_VERSION
 
 SHELL ["sh", "-exc"]
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /usr/local/bin/uv
 
 # - Silence uv complaining about not being able to use hard links,
 # - tell uv to byte-compile packages for faster application startups,
